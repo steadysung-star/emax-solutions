@@ -1,0 +1,2066 @@
+{
+  "schemaVersion": "1.2.0",
+  "ssot": "emax-solutions-master",
+  "joinKeys": {
+    "partyId": "PARTIES.id | COUNTERPARTIES.id",
+    "siteId": "SITES.id",
+    "productId": "PRODUCTS.id",
+    "orgUnitId": "ORG_UNITS.id",
+    "historyEventId": "HISTORY_EVENTS.id",
+    "patentId": "PATENT_RECORDS.id",
+    "postId": "POST_RECORDS.id (board-cmsId; page URLs still use cmsId)",
+    "contractId": "CONTRACTS.id (empty until ERP feed)",
+    "tradeId": "TRADES.id (empty until sales/purchase feed)",
+    "documentId": "DOCUMENTS.id (empty until file store)",
+    "accountId": "LEDGER_ACCOUNTS.id (empty until chart of accounts)"
+  },
+  "sockets": {
+    "counterparties": "empty-until-master",
+    "contracts": "empty-until-erp",
+    "trades": "empty-until-erp",
+    "documents": "empty-until-files",
+    "ledgerAccounts": "empty-until-erp"
+  },
+  "sources": {
+    "financeAndOutput": "2026-ko-company-intro",
+    "englishCopy": "2022-en-company-intro",
+    "sites": "live-emaxsol-plus-2026-intro",
+    "posts": "live-cms-snapshot",
+    "patents": "live-cms-snapshot",
+    "history": "live-cms-plus-2026-intro"
+  },
+  "rules": [
+    "Never rename an EntityId. Downstream DuckDB / ERP / contracts join on it.",
+    "Never invent counterparties, contracts, trades, documents, or ledger accounts.",
+    "Public pages render publication=public only. Internal rows stay off the website.",
+    "Do not copy addresses, phones, CEO, or plant tons into JSX — read the catalog.",
+    "The JSON dump is the interchange for company facts and the editorial seed. Live 공고/공지 after launch live in cms_posts.",
+    "Fill sockets from a real 거래처 마스터 / ERP / file store. Guessing is a data defect."
+  ],
+  "tables": [
+    {
+      "name": "company",
+      "pk": [
+        "id"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "hqSiteId"
+          ],
+          "ref": "sites.id"
+        },
+        {
+          "cols": [
+            "seoulSiteId"
+          ],
+          "ref": "sites.id"
+        }
+      ]
+    },
+    {
+      "name": "sites",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "org_units",
+      "pk": [
+        "id"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "siteId"
+          ],
+          "ref": "sites.id"
+        }
+      ]
+    },
+    {
+      "name": "parties",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "counterparties",
+      "pk": [
+        "id"
+      ],
+      "fk": [],
+      "socket": "empty-until-master"
+    },
+    {
+      "name": "products",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "plant_output",
+      "pk": [
+        "productId",
+        "siteId",
+        "year"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "productId"
+          ],
+          "ref": "products.id"
+        },
+        {
+          "cols": [
+            "siteId"
+          ],
+          "ref": "sites.id"
+        }
+      ]
+    },
+    {
+      "name": "finance_years",
+      "pk": [
+        "year"
+      ],
+      "fk": []
+    },
+    {
+      "name": "history_events",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "patents",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "posts",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "achievements",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "page_blocks",
+      "pk": [
+        "id"
+      ],
+      "fk": []
+    },
+    {
+      "name": "contracts",
+      "pk": [
+        "id"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "partyId"
+          ],
+          "ref": "parties.id|counterparties.id"
+        }
+      ],
+      "socket": "empty-until-erp"
+    },
+    {
+      "name": "trades",
+      "pk": [
+        "id"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "partyId"
+          ],
+          "ref": "parties.id|counterparties.id"
+        },
+        {
+          "cols": [
+            "contractId"
+          ],
+          "ref": "contracts.id"
+        },
+        {
+          "cols": [
+            "productId"
+          ],
+          "ref": "products.id"
+        },
+        {
+          "cols": [
+            "siteId"
+          ],
+          "ref": "sites.id"
+        },
+        {
+          "cols": [
+            "accountId"
+          ],
+          "ref": "ledger_accounts.id"
+        }
+      ],
+      "socket": "empty-until-erp"
+    },
+    {
+      "name": "documents",
+      "pk": [
+        "id"
+      ],
+      "fk": [
+        {
+          "cols": [
+            "contractId"
+          ],
+          "ref": "contracts.id"
+        },
+        {
+          "cols": [
+            "postId"
+          ],
+          "ref": "posts.id"
+        }
+      ],
+      "socket": "empty-until-files"
+    },
+    {
+      "name": "ledger_accounts",
+      "pk": [
+        "id"
+      ],
+      "fk": [],
+      "socket": "empty-until-erp"
+    }
+  ],
+  "company": {
+    "id": "emax-solutions",
+    "legalName": {
+      "ko": "주식회사 이맥솔루션",
+      "en": "EMAX Solutions Co., Ltd."
+    },
+    "tradeName": {
+      "ko": "이맥솔루션",
+      "en": "EMAX Solutions"
+    },
+    "ceo": {
+      "ko": "임대재",
+      "en": "Lim Dae-jae"
+    },
+    "founded": "2002-06-25",
+    "domain": "emaxsol.com",
+    "dartQuery": "이맥솔루션",
+    "brand": {
+      "orange": "#ee7300",
+      "lime": "#c3d600"
+    },
+    "hqSiteId": "site-suncheon",
+    "seoulSiteId": "site-seoul"
+  },
+  "sites": [
+    {
+      "id": "site-suncheon",
+      "kind": "hq-plant",
+      "name": {
+        "ko": "순천공장 (본사)",
+        "en": "Suncheon Plant (HQ)"
+      },
+      "image": "/images/sub/sub0104_1.jpg",
+      "address": {
+        "ko": "전남 순천시 서면 곰배미길 63",
+        "en": "63 Gombaemi-gil, Seomyeon, Suncheon, Jeonnam, Korea"
+      },
+      "extra": {
+        "ko": "(지번) 구상리 143-3  (우) 57903",
+        "en": "Lot: Gusang-ri 143-3  ·  57903"
+      },
+      "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3268.887012119574!2d127.54636837726896!3d34.98449477282009!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x356e0e06628546e5%3A0x53107dc8d8875cc!2z7KCE652864Ko64-EIOyInOyynOyLnCDshJzrqbQg6rOw67Cw66-46ri4IDYz!5e0!3m2!1sko!2skr!4v1697084323272!5m2!1sko!2skr",
+      "role": {
+        "ko": "바이오디젤 생산",
+        "en": "Biodiesel production"
+      },
+      "staff": 18,
+      "areaM2": 8387,
+      "tel": "061-755-7295",
+      "fax": "061-755-7294",
+      "postal": "57903"
+    },
+    {
+      "id": "site-jeongeup",
+      "kind": "plant",
+      "name": {
+        "ko": "정읍공장",
+        "en": "Jeongeup Plant"
+      },
+      "image": "/images/sub/sub0104_2.jpg",
+      "address": {
+        "ko": "전북 정읍시 공단1길 51",
+        "en": "51 Gongdan 1-gil, Jeongeup, Jeonbuk, Korea"
+      },
+      "extra": {
+        "ko": "(지번) 영파동 456  (우) 56154",
+        "en": "Lot: Yeongpa-dong 456  ·  56154"
+      },
+      "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3243.6841437284284!2d126.84247577728487!3d35.61085717260995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3571b1684cc8bcad%3A0x50dffce975126ddc!2z7KCE652867aB64-EIOygleydjeyLnCDqs7Xri6gx6ri4IDUx!5e0!3m2!1sko!2skr!4v1697084427949!5m2!1sko!2skr",
+      "role": {
+        "ko": "바이오디젤·중유 생산, 임가공",
+        "en": "Biodiesel & bio heavy oil, toll processing"
+      },
+      "staff": 31,
+      "areaM2": 16555,
+      "tel": "063-534-7295",
+      "fax": "061-531-7294",
+      "postal": "56154"
+    },
+    {
+      "id": "site-daejeon",
+      "kind": "rnd",
+      "name": {
+        "ko": "대전연구소",
+        "en": "Daejeon R&D Center"
+      },
+      "image": "/images/sub/sub0104_3.jpg",
+      "address": {
+        "ko": "대전광역시 유성구 유성대로 1184번길 38",
+        "en": "38 Yuseong-daero 1184beon-gil, Yuseong-gu, Daejeon, Korea"
+      },
+      "extra": {
+        "ko": "(지번) 신성동 490  (우) 34109",
+        "en": "Lot: Sinseong-dong 490  ·  34109"
+      },
+      "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3211.694901548783!2d127.35168517730533!3d36.39237927236632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35654a444435ecad%3A0x14a20a7efe934c77!2z64yA7KCE6rSR7Jet7IucIOycoOyEseq1rCDsnKDshLHrjIDroZwxMTg067KI6ri4IDM4!5e0!3m2!1sko!2skr!4v1697084456796!5m2!1sko!2skr",
+      "role": {
+        "ko": "연구개발",
+        "en": "Research & development"
+      },
+      "staff": 4,
+      "areaM2": 2019,
+      "tel": "042-867-5222",
+      "fax": "042-867-5227",
+      "postal": "34109"
+    },
+    {
+      "id": "site-seoul",
+      "kind": "office",
+      "name": {
+        "ko": "서울사무소",
+        "en": "Seoul Office"
+      },
+      "image": "/images/sub/sub0104_4.jpg",
+      "address": {
+        "ko": "서울시 서초구 청계산로 203(신원동) 내곡드림시티 1차 401~403호",
+        "en": "401–403, Naegok Dream City 1, 203 Cheonggyesan-ro, Seocho-gu, Seoul, Korea"
+      },
+      "extra": {
+        "ko": "(지번) 신원동 205-1  (우) 06802",
+        "en": "Lot: Sinwon-dong 205-1  ·  06802"
+      },
+      "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3167.5700477690084!2d127.05362457733325!3d37.44726057206984!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x357ca7260edc4d83%3A0x4f6e900c61bc7a54!2z64K06rOh65Oc66a87Iuc7YuwMeywqA!5e0!3m2!1sko!2skr!4v1697084474172!5m2!1sko!2skr",
+      "role": {
+        "ko": "에너지영업, 관리",
+        "en": "Energy sales & administration"
+      },
+      "staff": 13,
+      "tel": "02-6096-5670",
+      "fax": "02-6096-5677",
+      "postal": "06802"
+    },
+    {
+      "id": "site-hochiminh",
+      "kind": "overseas",
+      "name": {
+        "ko": "호치민법인 (베트남)",
+        "en": "Ho Chi Minh Subsidiary (Vietnam)"
+      },
+      "image": "/images/sub/sub0104_5.jpg",
+      "address": {
+        "ko": "12F, Diamond Plaza, 34 Le Duan street, Ben Nghe ward, District 1, Ho Chi Minh City, Vietnam",
+        "en": "12F, Diamond Plaza, 34 Le Duan St., Ben Nghe Ward, Dist. 1, Ho Chi Minh City, Vietnam"
+      },
+      "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.395542095487!2d106.69591977685496!3d10.780986989368119!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f37cade9cef%3A0x89a11cd90293c6cc!2z64uk7J207JWE66qs65OcIO2UjOudvOyekA!5e0!3m2!1sko!2skr!4v1697084519749!5m2!1sko!2skr",
+      "role": {
+        "ko": "EP, Recycled resin, General resin 등 판매",
+        "en": "EP, recycled and general resins"
+      },
+      "staff": 6,
+      "tel": "028-7303-1235"
+    }
+  ],
+  "orgUnits": [
+    {
+      "id": "org-mgmt",
+      "title": {
+        "ko": "관리본부",
+        "en": "Management"
+      },
+      "siteId": "site-seoul",
+      "teams": [
+        {
+          "id": "org-mgmt-admin",
+          "name": {
+            "ko": "관리",
+            "en": "Administration"
+          }
+        }
+      ]
+    },
+    {
+      "id": "org-sales",
+      "title": {
+        "ko": "영업부문",
+        "en": "Sales"
+      },
+      "siteId": "site-seoul",
+      "teams": []
+    },
+    {
+      "id": "org-suncheon",
+      "title": {
+        "ko": "순천공장",
+        "en": "Suncheon Plant"
+      },
+      "siteId": "site-suncheon",
+      "teams": [
+        {
+          "id": "org-suncheon-admin",
+          "name": {
+            "ko": "공장관리",
+            "en": "Plant Admin"
+          }
+        },
+        {
+          "id": "org-suncheon-prod",
+          "name": {
+            "ko": "생산",
+            "en": "Production"
+          }
+        }
+      ]
+    },
+    {
+      "id": "org-jeongeup",
+      "title": {
+        "ko": "정읍공장",
+        "en": "Jeongeup Plant"
+      },
+      "siteId": "site-jeongeup",
+      "teams": [
+        {
+          "id": "org-jeongeup-admin",
+          "name": {
+            "ko": "공장관리",
+            "en": "Plant Admin"
+          }
+        },
+        {
+          "id": "org-jeongeup-prod",
+          "name": {
+            "ko": "생산",
+            "en": "Production"
+          }
+        },
+        {
+          "id": "org-jeongeup-env",
+          "name": {
+            "ko": "환경기술",
+            "en": "Env. Tech"
+          }
+        }
+      ]
+    },
+    {
+      "id": "org-daejeon",
+      "title": {
+        "ko": "대전연구소",
+        "en": "Daejeon R&D"
+      },
+      "siteId": "site-daejeon",
+      "teams": [
+        {
+          "id": "org-daejeon-energy",
+          "name": {
+            "ko": "에너지연구",
+            "en": "Energy Research"
+          }
+        }
+      ]
+    },
+    {
+      "id": "org-overseas",
+      "title": {
+        "ko": "해외영업부문",
+        "en": "Overseas Sales"
+      },
+      "siteId": "site-hochiminh",
+      "teams": [
+        {
+          "id": "org-hcmc",
+          "name": {
+            "ko": "호치민 본부",
+            "en": "Ho Chi Minh HQ"
+          }
+        }
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "id": "emax-solutions",
+      "kind": "self",
+      "publication": "public",
+      "name": {
+        "ko": "주식회사 이맥솔루션",
+        "en": "EMAX Solutions Co., Ltd."
+      },
+      "href": "https://www.emaxsol.com/"
+    },
+    {
+      "id": "emac-chemical",
+      "kind": "affiliate",
+      "publication": "public",
+      "name": {
+        "ko": "(주)이맥케미칼",
+        "en": "EMAC Chemical"
+      },
+      "href": "https://emacchemical.com/",
+      "logo": "/images/affiliates/emac-chemical-logo.png",
+      "note": {
+        "ko": "바이오케미칼, 석유제품 첨가제, 케미칼 트레이딩 · 대전",
+        "en": "Biochemicals, fuel additives, chemical trading — Daejeon"
+      }
+    },
+    {
+      "id": "maxsaver",
+      "kind": "affiliate",
+      "publication": "public",
+      "name": {
+        "ko": "MAXSAVER",
+        "en": "MAXSAVER"
+      },
+      "href": "https://www.maxsaver.co.kr/",
+      "logo": "/images/affiliates/maxsaver.png",
+      "note": {
+        "ko": "이맥케미칼 차량용 첨가제 공식몰",
+        "en": "Official shop for EMAC Chemical’s vehicle additives"
+      }
+    }
+  ],
+  "counterparties": [],
+  "products": [
+    {
+      "id": "prod-biodiesel",
+      "kind": "biodiesel",
+      "publication": "public",
+      "name": {
+        "ko": "바이오디젤",
+        "en": "Biodiesel"
+      },
+      "unit": "kL"
+    },
+    {
+      "id": "prod-bio-heavy-oil",
+      "kind": "bio-heavy-oil",
+      "publication": "public",
+      "name": {
+        "ko": "바이오중유",
+        "en": "Bio Heavy Oil"
+      },
+      "unit": "kL"
+    }
+  ],
+  "plantOutput": [
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-jeongeup",
+      "year": 2022,
+      "qty": 45794,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-jeongeup",
+      "year": 2023,
+      "qty": 51292,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-jeongeup",
+      "year": 2024,
+      "qty": 33555,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-jeongeup",
+      "year": 2025,
+      "qty": 26062,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-suncheon",
+      "year": 2022,
+      "qty": 53445,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-suncheon",
+      "year": 2023,
+      "qty": 69798,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-suncheon",
+      "year": 2024,
+      "qty": 53538,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-biodiesel",
+      "siteId": "site-suncheon",
+      "year": 2025,
+      "qty": 30536,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-bio-heavy-oil",
+      "siteId": "site-jeongeup",
+      "year": 2023,
+      "qty": 39000,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-bio-heavy-oil",
+      "siteId": "site-jeongeup",
+      "year": 2024,
+      "qty": 63000,
+      "unit": "kL"
+    },
+    {
+      "productId": "prod-bio-heavy-oil",
+      "siteId": "site-jeongeup",
+      "year": 2025,
+      "qty": 30000,
+      "unit": "kL"
+    }
+  ],
+  "financeYears": [
+    {
+      "year": 2023,
+      "sales": 2384.6,
+      "operating": 36.2,
+      "net": 24.6,
+      "assets": 675.3,
+      "liabilities": 573.4,
+      "equity": 101.9,
+      "currency": "KRW-eok"
+    },
+    {
+      "year": 2024,
+      "sales": 1822.7,
+      "operating": -31.3,
+      "net": -61.1,
+      "assets": 585.5,
+      "liabilities": 552.8,
+      "equity": 32.7,
+      "currency": "KRW-eok"
+    },
+    {
+      "year": 2025,
+      "sales": 1438.9,
+      "operating": -18.3,
+      "net": -34.2,
+      "assets": 412.5,
+      "liabilities": 392.3,
+      "equity": 20.2,
+      "currency": "KRW-eok"
+    }
+  ],
+  "historyEvents": [
+    {
+      "id": "hist-2024-01",
+      "year": 2024,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "인적 분할 : 대전지점 → ‘이맥케미칼’ 설립",
+        "en": "Carve-out of the Daejeon branch to establish EMAC Chemical"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [
+        "emac-chemical"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2024-02",
+      "year": 2024,
+      "month": {
+        "ko": "04월",
+        "en": "Apr"
+      },
+      "text": {
+        "ko": "(주)이맥솔루션 중견기업 전환",
+        "en": "Designated as a mid-sized enterprise"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2024-03",
+      "year": 2024,
+      "month": {
+        "ko": "03월",
+        "en": "Mar"
+      },
+      "text": {
+        "ko": "제 51회 상공의날, 동탑산업훈장 수상",
+        "en": "Bronze Tower Order of Industrial Service Merit (51st Commerce Day)"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2023-01",
+      "year": 2023,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "신재생에너지분야 업무협력 강화 MOU 체결",
+        "en": "MOU to strengthen cooperation in renewable energy"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2023-02",
+      "year": 2023,
+      "month": {
+        "ko": "08월",
+        "en": "Aug"
+      },
+      "text": {
+        "ko": "글리세린 정제공정 가동 개시(정읍)",
+        "en": "Glycerin purification process started (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2023-03",
+      "year": 2023,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "바이오중유 생산 개시(정읍)",
+        "en": "Bio heavy oil production started (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [
+        "prod-bio-heavy-oil"
+      ],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2022-01",
+      "year": 2022,
+      "month": {
+        "ko": "07월",
+        "en": "Jul"
+      },
+      "text": {
+        "ko": "팜오일 FAME 시설 가동 개시(순천)",
+        "en": "Palm-oil FAME facility started (Suncheon)"
+      },
+      "siteIds": [
+        "site-suncheon"
+      ],
+      "productIds": [
+        "prod-biodiesel"
+      ],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2021-01",
+      "year": 2021,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "환경설비(CTO) 설치(정읍)",
+        "en": "CTO environmental facility installed (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2021-02",
+      "year": 2021,
+      "month": {
+        "ko": "01월",
+        "en": "Jan"
+      },
+      "text": {
+        "ko": "환경설비(CTO) 설치(순천)",
+        "en": "CTO environmental facility installed (Suncheon)"
+      },
+      "siteIds": [
+        "site-suncheon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2018-01",
+      "year": 2018,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "연구소 통합(대전 유성구)",
+        "en": "R&D centers consolidated (Yuseong, Daejeon)"
+      },
+      "siteIds": [
+        "site-daejeon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2018-02",
+      "year": 2018,
+      "month": {
+        "ko": "10월",
+        "en": "Oct"
+      },
+      "text": {
+        "ko": "베트남 법인 설립",
+        "en": "Vietnam subsidiary established"
+      },
+      "siteIds": [
+        "site-hochiminh"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2018-03",
+      "year": 2018,
+      "month": {
+        "ko": "10월",
+        "en": "Oct"
+      },
+      "text": {
+        "ko": "고산가 전처리시설 가동 개시(정읍)",
+        "en": "High-acid pretreatment facility started (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2017-01",
+      "year": 2017,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "바이오케미칼 생산 개시(정읍)",
+        "en": "Biochemical production started (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2017-02",
+      "year": 2017,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "이맥 연구소 개소(대전, 정읍)",
+        "en": "EMAX R&D centers opened (Daejeon, Jeongeup)"
+      },
+      "siteIds": [
+        "site-daejeon",
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2017-03",
+      "year": 2017,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "이맥바이오 흡수 합병",
+        "en": "Merger with EMAX Bio"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2017-04",
+      "year": 2017,
+      "month": {
+        "ko": "11월",
+        "en": "Nov"
+      },
+      "text": {
+        "ko": "본점 이전(순천)",
+        "en": "Headquarters relocated to Suncheon"
+      },
+      "siteIds": [
+        "site-suncheon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2016-01",
+      "year": 2016,
+      "month": {
+        "ko": "12월",
+        "en": "Dec"
+      },
+      "text": {
+        "ko": "발전용 바이오중유 시범보급 생산업자 지정",
+        "en": "Designated producer for power-generation bio heavy oil pilot supply"
+      },
+      "siteIds": [],
+      "productIds": [
+        "prod-bio-heavy-oil"
+      ],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2015-01",
+      "year": 2015,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "비디케이공장 인수(정읍)",
+        "en": "Acquired BDK plant (Jeongeup)"
+      },
+      "siteIds": [
+        "site-jeongeup"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2015-02",
+      "year": 2015,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "서울사무소 이전(서울 서초구)",
+        "en": "Seoul office moved to Seocho"
+      },
+      "siteIds": [
+        "site-seoul"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2014-01",
+      "year": 2014,
+      "month": {
+        "ko": "01월",
+        "en": "Jan"
+      },
+      "text": {
+        "ko": "본점 및 공장 신축 이전(대전 유성구)",
+        "en": "HQ and plant newly built and relocated (Yuseong, Daejeon)"
+      },
+      "siteIds": [
+        "site-daejeon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2012-01",
+      "year": 2012,
+      "month": {
+        "ko": "05월",
+        "en": "May"
+      },
+      "text": {
+        "ko": "이맥바이오 연구소 설립(순천)",
+        "en": "EMAX Bio R&D center established (Suncheon)"
+      },
+      "siteIds": [
+        "site-suncheon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2011-01",
+      "year": 2011,
+      "month": {
+        "ko": "10월",
+        "en": "Oct"
+      },
+      "text": {
+        "ko": "서울사무소 개소(서울 강서구)",
+        "en": "Seoul office opened (Gangseo)"
+      },
+      "siteIds": [
+        "site-seoul"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2011-02",
+      "year": 2011,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "비엔디공장 인수(순천)",
+        "en": "Acquired BND plant (Suncheon)"
+      },
+      "siteIds": [
+        "site-suncheon"
+      ],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2011-03",
+      "year": 2011,
+      "month": {
+        "ko": "05월",
+        "en": "May"
+      },
+      "text": {
+        "ko": "이맥바이오 자회사 설립",
+        "en": "EMAX Bio subsidiary established"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2009-01",
+      "year": 2009,
+      "month": {
+        "ko": "09월",
+        "en": "Sep"
+      },
+      "text": {
+        "ko": "이맥솔루션 연구소 설립",
+        "en": "EMAX Solutions R&D center founded"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2007-01",
+      "year": 2007,
+      "month": {
+        "ko": "08월",
+        "en": "Aug"
+      },
+      "text": {
+        "ko": "본점 및 공장 이전(인천 서구 왕길동)",
+        "en": "HQ and plant moved to Wanggil-dong, Seo-gu, Incheon"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2005-01",
+      "year": 2005,
+      "month": {
+        "ko": "08월",
+        "en": "Aug"
+      },
+      "text": {
+        "ko": "본점 및 공장 이전(인천 서구 마전동)",
+        "en": "HQ and plant moved to Majon-dong, Seo-gu, Incheon"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2003-01",
+      "year": 2003,
+      "month": {
+        "ko": "08월",
+        "en": "Aug"
+      },
+      "text": {
+        "ko": "인천 남동공단 가동",
+        "en": "Namdong Industrial Complex, Incheon, started operation"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    },
+    {
+      "id": "hist-2002-01",
+      "year": 2002,
+      "month": {
+        "ko": "06월",
+        "en": "Jun"
+      },
+      "text": {
+        "ko": "회사 설립(인천 계산동)",
+        "en": "Company founded (Gyesan-dong, Incheon)"
+      },
+      "siteIds": [],
+      "productIds": [],
+      "partyIds": [],
+      "publication": "public"
+    }
+  ],
+  "patents": [
+    {
+      "id": "patent-102566735",
+      "name": {
+        "ko": "불포화 지방산 알킬 에스테르의 분리방법",
+        "en": "불포화 지방산 알킬 에스테르의 분리방법"
+      },
+      "applied": "21.03.22",
+      "registered": "23.08.09",
+      "appNo": "10-2021-0036543",
+      "regNo": "102566735",
+      "image": "/uploaded/product/40/large_f2897421352e7a829fbc75e2076911160.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-102177450",
+      "name": {
+        "ko": "솔비탄 지방산 에스테르의 제조방법",
+        "en": "솔비탄 지방산 에스테르의 제조방법"
+      },
+      "applied": "20.06.29",
+      "registered": "20.11.05",
+      "appNo": "10-2020-0079179",
+      "regNo": "102177450",
+      "image": "/uploaded/product/36/large_95a4f21b2cce061f4edd31c17deebe3d0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-102184632",
+      "name": {
+        "ko": "팜유계 지방산을 이용한 불포화 지방산 알킬 에스테르의 제조 방법",
+        "en": "팜유계 지방산을 이용한 불포화 지방산 알킬 에스테르의 제조 방법"
+      },
+      "applied": "20.04.28",
+      "registered": "20.11.24",
+      "appNo": "10-2020-0051347",
+      "regNo": "102184632",
+      "publication": "public"
+    },
+    {
+      "id": "patent-102216753",
+      "name": {
+        "ko": "팜유 또는 동물성 폐유지를 이용한 고순도 불포화 지방산 메틸 에스테르 제조방법",
+        "en": "팜유 또는 동물성 폐유지를 이용한 고순도 불포화 지방산 메틸 에스테르 제조방법"
+      },
+      "applied": "18.11.27",
+      "registered": "21.02.09",
+      "appNo": "10-2018-0148229",
+      "regNo": "102216753",
+      "image": "/uploaded/product/33/large_881b99183c9ffc11e10c5e9635773e040.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101994635",
+      "name": {
+        "ko": "원유 내의 산도 저감을 위한 첨가제 및 이의 응용",
+        "en": "원유 내의 산도 저감을 위한 첨가제 및 이의 응용"
+      },
+      "applied": "18.04.06",
+      "registered": "19.06.25",
+      "appNo": "10-2018-0040127",
+      "regNo": "101994635",
+      "image": "/uploaded/product/31/large_18d3b77bd368d2d710363b33f14b2de90.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101976468",
+      "name": {
+        "ko": "요소수 점적 결정법을 이용한 고산가 유지 폐자원 활용 고순도 불포화 지방 메틸 에스테르의 제조방법",
+        "en": "요소수 점적 결정법을 이용한 고산가 유지 폐자원 활용 고순도 불포화 지방 메틸 에스테르의 제조방법"
+      },
+      "applied": "17.11.30",
+      "registered": "19.05.02",
+      "appNo": "10-2017-0162755",
+      "regNo": "101976468",
+      "image": "/uploaded/product/29/large_fc1bd22ebe7aa403b61acf2531e9ee620.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101813470",
+      "name": {
+        "ko": "원유 내의 무기물 저감을 위한 첨가제 및 이의 응용",
+        "en": "원유 내의 무기물 저감을 위한 첨가제 및 이의 응용"
+      },
+      "applied": "17.03.30",
+      "registered": "17.12.22",
+      "appNo": "10-2017-0040554",
+      "regNo": "101813470",
+      "image": "/uploaded/product/28/large_ca9fa64bd205db7bb74284f922ef6f090.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101830826",
+      "name": {
+        "ko": "식물유 유래 다이머산 알킬 에스테르를 사용한 폴리아미드 수지 조성물, 이의 제조방법 및 이를 함유하는 접착제",
+        "en": "식물유 유래 다이머산 알킬 에스테르를 사용한 폴리아미드 수지 조성물, 이의 제조방법 및 이를 함유하는 접착제"
+      },
+      "applied": "16.03.22",
+      "registered": "18.02.13",
+      "appNo": "10-2016-0034050",
+      "regNo": "101830826",
+      "image": "/uploaded/product/25/large_71359e513acae18820381984f6ca5e6e0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101933481",
+      "name": {
+        "ko": "유용성 페로센 유도체 및 이의 제조방법",
+        "en": "유용성 페로센 유도체 및 이의 제조방법"
+      },
+      "applied": "15.11.17",
+      "registered": "18.12.21",
+      "appNo": "10-2015-0161363",
+      "regNo": "101933481",
+      "image": "/uploaded/product/24/large_27c47035df8c50680e296790404abaf10.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101792245",
+      "name": {
+        "ko": "폴리이소부테닐 숙신산-폴리아민 화합물을 포함하는 중유 분산용 조성물",
+        "en": "폴리이소부테닐 숙신산-폴리아민 화합물을 포함하는 중유 분산용 조성물"
+      },
+      "applied": "15.10.14",
+      "registered": "17.10.25",
+      "appNo": "10-2015-0143377",
+      "regNo": "101792245",
+      "image": "/uploaded/product/23/large_58af2c1101e57308301b3e2c658e0edf0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101789035",
+      "name": {
+        "ko": "식물유 유래 친환경 가공성 향상제를 포함하는 PVC 수지 및 그의 제조방법",
+        "en": "식물유 유래 친환경 가공성 향상제를 포함하는 PVC 수지 및 그의 제조방법"
+      },
+      "applied": "15.02.10",
+      "registered": "17.10.17",
+      "appNo": "10-2015-0020477",
+      "regNo": "101789035",
+      "image": "/uploaded/product/22/large_88f9f53a0b3dff255bdf35c09a07f5310.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101751703",
+      "name": {
+        "ko": "다이머산 메틸에스테르의 제조방법",
+        "en": "다이머산 메틸에스테르의 제조방법"
+      },
+      "applied": "15.02.10",
+      "registered": "17.06.22",
+      "appNo": "10-2015-0020478",
+      "regNo": "101751703",
+      "image": "/uploaded/product/21/large_db2a34199173f0443201d9fc37f1959e0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101472310",
+      "name": {
+        "ko": "비방향족 고리형 다이머산 유도체를 함유하는 생분해성 셀룰로오스 수지 조성물",
+        "en": "비방향족 고리형 다이머산 유도체를 함유하는 생분해성 셀룰로오스 수지 조성물"
+      },
+      "applied": "13.06.27",
+      "registered": "14.12.08",
+      "appNo": "10-2013-0074713",
+      "regNo": "101472310",
+      "image": "/uploaded/product/16/large_957d5e062c165990304c06db08ff6a240.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101377931",
+      "name": {
+        "ko": "식물유 유래 다이머산 알킬렌 옥사이드계 비이온성 계면활성제 및 이의 제조방법",
+        "en": "식물유 유래 다이머산 알킬렌 옥사이드계 비이온성 계면활성제 및 이의 제조방법"
+      },
+      "applied": "13.01.29",
+      "registered": "14.03.19",
+      "appNo": "10-2013-0009941",
+      "regNo": "101377931",
+      "image": "/uploaded/product/15/large_a1e150fc6a54ad3f405b3cc2b93483ab0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101528461",
+      "name": {
+        "ko": "제올라이트계 촉매에 의한 공액 리놀레인산 메틸 에스테르 제조방법",
+        "en": "제올라이트계 촉매에 의한 공액 리놀레인산 메틸 에스테르 제조방법"
+      },
+      "applied": "12.12.07",
+      "registered": "15.06.08",
+      "appNo": "10-2012-0142210",
+      "regNo": "101528461",
+      "image": "/uploaded/product/14/large_2af34e4a84672eae7b1aa836a6be38360.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101317645",
+      "name": {
+        "ko": "트리아졸계 화합물 함유 폴리우레탄 마이크로캡슐 방청제, 이의 제조방법 및 이를 포함하는 방청성이 우수한 다층 도막",
+        "en": "트리아졸계 화합물 함유 폴리우레탄 마이크로캡슐 방청제, 이의 제조방법 및 이를 포함하는 방청성이 우수한 다층 도막"
+      },
+      "applied": "12.07.20",
+      "registered": "13.10.07",
+      "appNo": "10-2012-0079409",
+      "regNo": "101317645",
+      "image": "/uploaded/product/13/large_ea66d3ebd65ff443574daf60658a8e210.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101374630",
+      "name": {
+        "ko": "동식물유 또는 폐유 유래 지방산 메틸에스테르를 이용한 다이머산 메틸에스테르의 제조방법",
+        "en": "동식물유 또는 폐유 유래 지방산 메틸에스테르를 이용한 다이머산 메틸에스테르의 제조방법"
+      },
+      "applied": "12.04.27",
+      "registered": "14.03.10",
+      "appNo": "10-2012-0044854",
+      "regNo": "101374630",
+      "image": "/uploaded/product/12/large_057a7ac84e1adcec2889f4947935d6930.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101374629",
+      "name": {
+        "ko": "동식물유 폐자원을 사용한 고순도 불포화 지방산의 제조방법",
+        "en": "동식물유 폐자원을 사용한 고순도 불포화 지방산의 제조방법"
+      },
+      "applied": "12.03.22",
+      "registered": "14.03.10",
+      "appNo": "10-2012-0029294",
+      "regNo": "101374629",
+      "image": "/uploaded/product/11/large_af0dde40bc2772ce0755264125a8f2100.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101367955",
+      "name": {
+        "ko": "바이오디젤용 산화방지제 화합물로서 2―터셔리―부틸 하이드로퀴논의 제조방법.",
+        "en": "바이오디젤용 산화방지제 화합물로서 2―터셔리―부틸 하이드로퀴논의 제조방법."
+      },
+      "applied": "11.11.10",
+      "registered": "14.02.17",
+      "appNo": "10-2011-0116916",
+      "regNo": "101367955",
+      "image": "/uploaded/product/10/large_1659b658a2688432c29e945474b71e780.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101394564",
+      "name": {
+        "ko": "바이오디젤용 저온 유동성 향상제",
+        "en": "바이오디젤용 저온 유동성 향상제"
+      },
+      "applied": "11.01.07",
+      "registered": "14.05.07",
+      "appNo": "10-2011-0001848",
+      "regNo": "101394564",
+      "image": "/uploaded/product/9/large_c49b82f8db77a646e99da42ede47f8b90.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-101176344",
+      "name": {
+        "ko": "바이오디젤을 함유한 연료유용 저온 유동성 향상제 조성물 및 이를 이용하여 제조한 저온 유동성 향상제",
+        "en": "바이오디젤을 함유한 연료유용 저온 유동성 향상제 조성물 및 이를 이용하여 제조한 저온 유동성 향상제"
+      },
+      "applied": "09.08.20",
+      "registered": "12.08.17",
+      "appNo": "10-2009-0077186",
+      "regNo": "101176344",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100914139",
+      "name": {
+        "ko": "바이오디젤용 저온 유동성 향상제",
+        "en": "바이오디젤용 저온 유동성 향상제"
+      },
+      "applied": "07.10.24",
+      "registered": "09.08.20",
+      "appNo": "10-2007-0107335",
+      "regNo": "100914139",
+      "image": "/uploaded/product/7/large_1e7ec4f07d37273f88665b8a4d07e44d0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100714077",
+      "name": {
+        "ko": "몰포리논기-함유 폴리이소부테닐 숙신산 이미드계 경유용청정 분산제 및 이를 함유하는 첨가제 패키지",
+        "en": "몰포리논기-함유 폴리이소부테닐 숙신산 이미드계 경유용청정 분산제 및 이를 함유하는 첨가제 패키지"
+      },
+      "applied": "06.05.19",
+      "registered": "07.04.26",
+      "appNo": "10-2006-0045029",
+      "regNo": "100714077",
+      "image": "/uploaded/product/6/large_40ee8eb315bdcef749f48907efb48c9c0.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100686206",
+      "name": {
+        "ko": "고분산, 고안정성을 갖는 콜로이드상 친유성 산화철나노입자의 제조방법",
+        "en": "고분산, 고안정성을 갖는 콜로이드상 친유성 산화철나노입자의 제조방법"
+      },
+      "applied": "06.03.15",
+      "registered": "07.02.15",
+      "appNo": "10-2006-0024000",
+      "regNo": "100686206",
+      "image": "/uploaded/product/5/large_2a46d3aa99d8f0a1871dd27dd40037730.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100686205",
+      "name": {
+        "ko": "고 친유성 산화마그네슘 나노입자의 제조 방법",
+        "en": "고 친유성 산화마그네슘 나노입자의 제조 방법"
+      },
+      "applied": "05.03.22",
+      "registered": "07.02.15",
+      "appNo": "10-2005-0023763",
+      "regNo": "100686205",
+      "image": "/uploaded/product/4/large_65fe8c685d92abc4e433c509af3c92f10.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100560736",
+      "name": {
+        "ko": "열방사성이 우수한 혼합금속산화물계 내화도료 및 이의코팅방법",
+        "en": "열방사성이 우수한 혼합금속산화물계 내화도료 및 이의코팅방법"
+      },
+      "applied": "04.06.09",
+      "registered": "06.03.07",
+      "appNo": "10-2004-0042317",
+      "regNo": "100560736",
+      "image": "/uploaded/product/3/large_08ba3972d233209105199682faf0da500.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100534480",
+      "name": {
+        "ko": "환경친화형 혼합냉매 조성물",
+        "en": "환경친화형 혼합냉매 조성물"
+      },
+      "applied": "03.09.22",
+      "registered": "05.12.01",
+      "appNo": "10-2003-0065618",
+      "regNo": "100534480",
+      "image": "/uploaded/product/2/large_f4b32e6d890163733ea4632636cb16630.jpg",
+      "publication": "public"
+    },
+    {
+      "id": "patent-100529010",
+      "name": {
+        "ko": "열방사성이 우수한 철화합물계 내화도료 및 이의 코팅방법",
+        "en": "열방사성이 우수한 철화합물계 내화도료 및 이의 코팅방법"
+      },
+      "applied": "03.08.29",
+      "registered": "05.11.09",
+      "appNo": "10-2003-0060075",
+      "regNo": "100529010",
+      "image": "/uploaded/product/1/large_f698238fc110512e720779c0136b907e0.jpg",
+      "publication": "public"
+    }
+  ],
+  "posts": [
+    {
+      "id": "gonggo-7",
+      "cmsId": "7",
+      "board": "gonggo",
+      "title": "제23기 정기주주총회 소집공고",
+      "author": "관리자",
+      "date": "2025-03-10",
+      "views": 1062,
+      "notice": true,
+      "body": "<p style=\"text-align:center\"><strong>주주총회 소집공고 (제23기 정기)</strong></p>\n<p>주주님들의 건승과 댁내의 평안을 기원합니다. 회사는 정관 제 19조와 상법 363조에 의거 제 23기 정기주주총회를 다음과 같이 개최하오니 참석하여 주시기 바랍니다.</p>\n<p><strong>- 다 음 -</strong></p>\n<ol>\n<li>일시 : 2025년 03월 27일 (목) 오전 11시</li>\n<li>장소 : 서울시 서초구 청계산로 203(신원동) 내곡드림시티 1차 401호<br/>(주)이맥솔루션 서울사무소 회의실</li>\n<li>회의 목적사항<br/><부의 안건><br/>제 1 호 의안 : 제 23기(2024.1.1. ~ 2024.12.31.) 재무제표 승인의 건<br/>제 2 호 의안 : 사내이사 중임의 건<br/>제 3 호 의안 : 감사 중임의 건<br/>제 4 호 의안 : 이사보수한도 승인의 건<br/>제 5 호 의안 : 감사보수한도 승인의 건</li>\n<li>주주총회 참석시 준비물<br/>(1) 직접 참석 : 주총참석장, 신분증<br/>(2) 대리 참석 : 주총참석장, 위임장(주주와 대리인의 인적사항 기재, 주주의 인감 날인), 대리인의 신분증</li>\n</ol>\n<p>2025년 03월 10일<br/>주식회사 이맥솔루션 대표이사 임대재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "gonggo-6",
+      "cmsId": "6",
+      "board": "gonggo",
+      "title": "주주명의개서정지(주주명부폐쇄) 안내",
+      "author": "관리자",
+      "date": "2024-12-16",
+      "views": 1598,
+      "body": "<p style=\"text-align:center\"><strong>주주명부폐쇄기간 또는 기준일 설정</strong></p>\n<ol>\n<li>기준일 2024-12-31</li>\n<li>명의개서정지기간 - 시작일 2025-01-01 - 종료일 2025-01-31</li>\n<li>설정사유 제23기 정기주주총회 개최를 위한 권리주주 확정</li>\n<li>이사회결의일 -</li>\n<li>기타 투자판단에 참고할 사항 당사 정관 13조(주주명부의 폐쇄 및 기준일)에 의거함.</li>\n</ol>\n<p>전남 순천시 서면 곰배미길 63<br/>주식회사 이맥솔루션 대표이사 임 대 재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "gonggo-5",
+      "cmsId": "5",
+      "board": "gonggo",
+      "title": "회사 분할 공고",
+      "author": "관리자",
+      "date": "2024-09-30",
+      "views": 1552,
+      "body": "<p style=\"text-align:center\"><strong>회 사 분 할 공 고</strong><br/>( 채권자 이의 및 주권제출공고 )</p>\n<p>주식회사 이맥솔루션 ( 이하 “ 갑 ” 이라 한다 ) 은 2024 년 9 월 25 일 개최한 주주총회에서 “ 갑 ” 의 대전지점을 분할하여 이를 주식회사 이맥케미칼 ( 이하 “ 을 ” 이라 한다 ) 하고 , “ 갑 ” 은 존속하기로 결의하였으므로 이 회사분할에 이의가 있는 채권자는 본 공고 게재일부터 1 개월이내에 당사로 이의를 제출하시기를 바랍니다. 또한, 이번 분할로 “ 을 ” 회사의 주주에게 그가 소유하고 있는 “ 갑 ” 주식 1 주에 대하여 “ 을 ” 의 주식 0.1362 주의 비율로 분할신주를 교부하게 되어 주주는 위 기간내에 주권을 제출하시기 바라와 이에 공고함.</p>\n<p>2024 년 9 월 26 일<br/>“ 갑 ” 주식회사 이맥솔루션<br/>전라남도 순천시 서면 곰배미길 63<br/>대표이사 임 대 재</p>\n<p>게재신문 : 회사홈페이지</p>",
+      "publication": "public"
+    },
+    {
+      "id": "gonggo-4",
+      "cmsId": "4",
+      "board": "gonggo",
+      "title": "2024년 1회 임시주주총회 소집",
+      "author": "관리자",
+      "date": "2024-09-10",
+      "views": 1320,
+      "body": "<p style=\"text-align:center\"><strong>임시주주총회 소집공고 (2024년 1회)</strong></p>\n<p>주주님들의 건승과 댁내의 평안을 기원합니다. 당사는 회사 정관 제 19 조와 상법 363 조에 의거 2024 년 1 회 임시주주총회를 다음과 같이 개최하기 위하여 소집 통지를 하오니, 모든 주주께서는 빠짐없이 참석하여 주시기 바랍니다. 당일 주주 본인께서 참석하시기 어려운 경우에는 별첨 위임장에 등록 인장을 날인하시고 인감증명서 1 통을 첨부하여 대리인이 출석하게 할 수 있습니다.</p>\n<p><strong>- 다 음 -</strong></p>\n<ol>\n<li>일시 : 2024년 09월 25일 (수) 오전 11시</li>\n<li>장소 : 서울시 서초구 청계산로 203(신원동) 내곡드림시티 1차 401호 당사 서울사무소 회의실</li>\n<li>회의 목적사항<br/><부의 안건><br/>제 1 호 의안 : 분할계획서 승인의 건</li>\n<li>주주총회 참석시 준비물<br/>(1) 직접 참석 : 주총참석장, 신분증<br/>(2) 대리 참석 : 주총참석장, 위임장(주주와 대리인의 인적사항 기재, 주주의 인감 날인), 대리인의 신분증</li>\n</ol>\n<p>2024년 09월 10일<br/>주식회사 이맥솔루션 대표이사 임대재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "gonggo-3",
+      "cmsId": "3",
+      "board": "gonggo",
+      "title": "제 22기 정기주주총회 소집공고",
+      "author": "관리자",
+      "date": "2024-03-06",
+      "views": 1427,
+      "body": "<p style=\"text-align:center\"><strong>주주총회 소집공고 (제22기 정기)</strong></p>\n<p>주주님들의 건승과 댁내의 평안을 기원합니다. 회사는 정관 제 19조와 상법 363조에 의거 제 22기 정기주주총회를 다음과 같이 개최하오니 참석하여 주시기 바랍니다.</p>\n<p><strong>- 다 음 -</strong></p>\n<ol>\n<li>일시 : 2024년 03월 21일 (목) 오전 10시</li>\n<li>장소 : 서울시 서초구 청계산로 203(신원동) 내곡드림시티 1차 401호 (주)이맥솔루션 서울사무소 회의실</li>\n<li>회의 목적사항<br/><부의 안건><br/>제 1 호 의안 : 제22기(2023.1.1 ~ 2023.12.31) 재무상태표, 손익계산서 및 이익잉여금처분계산서 등 재무제표 승인의 건<br/>제 2 호 의안 : 이사 보수한도 승인의 건</li>\n<li>주주총회 참석시 준비물<br/>(1) 직접 참석 : 주총참석장, 신분증<br/>(2) 대리 참석 : 주총참석장, 위임장(주주와 대리인의 인적사항 기재, 주주의 인감 날인), 대리인의 신분증</li>\n</ol>\n<p>2024년 03월 06일<br/>주식회사 이맥솔루션 대표이사 임대재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "gonggo-1",
+      "cmsId": "1",
+      "board": "gonggo",
+      "title": "주주명의개서정지(주주명부폐쇄) 안내",
+      "author": "관리자",
+      "date": "2023-12-20",
+      "views": 1333,
+      "body": "<p style=\"text-align:center\"><strong>주주명부폐쇄기간 또는 기준일 설정</strong></p>\n<ol>\n<li>기준일 2023-12-31</li>\n<li>명의개서정지기간 - 시작일 2024-01-01 - 종료일 2024-01-31</li>\n<li>설정사유 제22기 정기주주총회 개최를 위한 권리주주 확정</li>\n<li>이사회결의일 -</li>\n<li>기타 투자판단에 참고할 사항 당사 정관 13조(주주명부의 폐쇄 및 기준일)에 의거함.</li>\n</ol>\n<p>전남 순천시 서면 곰배미길 63<br/>주식회사 이맥솔루션 대표이사 임 대 재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "news-9",
+      "cmsId": "9",
+      "board": "news",
+      "title": "2025년 ESG경영 목표 및 2024년 운영결과",
+      "author": "관리자",
+      "date": "2025-02-03",
+      "views": 1019,
+      "notice": true,
+      "body": "<p><strong style=\"font-size:18px\">[2025년 ESG경영 목표 및 세부과제]</strong></p>\n<p><img src=\"/uploaded/webedit/2502/5f1ccf834f086a4a8946b7b09f201c21658485f9.png\" alt=\"\" style=\"max-width:746px;width:100%\" /></p>\n<p><strong style=\"font-size:18px\">[2024년 ESG경영 운영결과]</strong></p>\n<p><img src=\"/uploaded/webedit/2502/9aebcc67d404f743bd88296d4a8c6213d4ad42c5.png\" alt=\"\" style=\"max-width:1088px;width:100%\" /></p>",
+      "publication": "public"
+    },
+    {
+      "id": "news-8",
+      "cmsId": "8",
+      "board": "news",
+      "title": "인권노동 경영 실천 지침",
+      "author": "관리자",
+      "date": "2024-06-04",
+      "views": 1870,
+      "body": "<p style=\"text-align:center\"><span style=\"font-size:30px\"><strong>인권·노동 경영 실천 지침</strong></span></p>\n<p><strong>1. 인권 존중</strong></p>\n<p>㈜이맥솔루션의 모든 구성원 및 회사와 관련된 이해관계자들의 인권을 존중하며, 이를 침해하고 학대하는 어떠한 행위도 발생하지 않도록 주의를 기울인다. 이를 위해, 구성원에 대한 어떠한 성적 차별이나 학대 또는 성희롱, 정신적/육체적 강압, 폭언 등이 발생하지 않도록 매년 직장 내 성희롱 및 직장 내 괴롭힘 그리고 장애인 인식개선 교육을 통한 구성원의 인식 의식 향상에 힘쓴다.</p>\n<p><strong>2. 다양성 존중 및 차별금지</strong></p>\n<p>고용, 보상, 교육, 업무 등의 기회를 모든 구성원에게 균등하게 제공하고, 성별, 학력, 인종, 종교, 국적, 출신지역, 연령, 사회적 신분, 정치적 견해, 장애, 성 정체성 등을 이유로 발생할 수 있는 모든 차별을 금지한다.</p>\n<p><strong>3. 아동노동 금지</strong></p>\n<p>사업장이 있는 국가 및 지역의 법규를 준수하며, 만 15세 미만의 아동 및 청소년을 고용하지 않는다. 또한 만 18세 미만의 청소년을 고용할 경우, 어떠한 경우에도, 야간/초과 근무를 포함한, 안전보건 상 위험하고 유해한 업무를 부여하지 않는다.</p>\n<p><strong>4. 강제노동 금지</strong></p>\n<p>노예제도, 인신매매, 채무 노동 등 정신적·육체적으로 구속하는, 개인의 자유의사를 벗어난 노동을 강요하지 않는다. 또한, 고용을 위한 전제 조건으로 개인의 신분증, 여권 및 노동 허가증의 양도를 요구하지 않는다.</p>\n<p><img src=\"/uploaded/webedit/2406/546e85f345ae8992e914b8a6e4a08c732a69d747.png\" alt=\"\" style=\"width:267px\" /></p>",
+      "publication": "public"
+    },
+    {
+      "id": "news-7",
+      "cmsId": "7",
+      "board": "news",
+      "title": "(주)이맥솔루션 중견기업 전환",
+      "author": "관리자",
+      "date": "2024-04-04",
+      "views": 1981,
+      "body": "<p><img src=\"/uploaded/webedit/2404/7c560ae7b65586590493773e82f29c5f166cce5f.png\" alt=\"\" /></p>\n<p style=\"text-align:center\">(주)이맥솔루션은 2024.04.01 부로 중소기업에서 중견기업으로 전환됨에 따라 중견기업확인서를 공지합니다.</p>\n<p style=\"text-align:center\">2024.04.04<br/>대표이사 임대재</p>",
+      "publication": "public"
+    },
+    {
+      "id": "news-6",
+      "cmsId": "6",
+      "board": "news",
+      "title": "제51회 상공의날, (주)이맥솔루션 동탑산업훈장 수상",
+      "author": "관리자",
+      "date": "2024-03-22",
+      "views": 2264,
+      "body": "<p><img src=\"/uploaded/webedit/2403/746e48a4abee23fb284cb1f88005bc47fc353aa6.jpg\" alt=\"\" style=\"max-width:746px;width:100%\" /></p>\n<p>윤석열 대통령은 3월 20일 오후 서울 여의도 63컨벤션센터에서 개최된 ‘제51회 상공의 날 기념식’ 행사에 참석해 우리나라 경제발전의 주역인 20만 상공인들의 노고를 격려했다.</p>\n<p>대통령은 ‘민간이 끌고 정부가 미는 역동경제’를 국정 목표 중 하나로 설정하고, 취임 이후 기업인들이 마음껏 뛸 수 있는 자유로운 기업환경 조성을 최우선으로 추진해 왔다. 이날 기념식 계기에 대통령은 ｢자유주의 경제시스템에서 기업활동의 자유와 국가의 역할｣을 주제로 한 특별강연을 통해 자유시장경제의 의미와 중요성, 그리고 정부의 정책 방향에 관해 설명했다.</p>\n<p>대통령은 특별강연에서 상공인의 성공이 우리 경제와 대한민국의 성공임을 강조하고, ‘가장 기업 하기 좋은 나라’, ‘기업가가 가장 존경받는 나라’를 만들겠다고 밝혔다.</p>\n<p>올해 ‘상공의 날’에는 총 208명의 유공자에게 정부포상이 수여됐으며, (주)이맥솔루션은 동탑산업훈장을 수상하였습니다.</p>\n<p><span style=\"font-size:11px\">기사출처 : <a href=\"http://www.vision21.kr/mobile/article.html?no=340914\" target=\"_blank\" rel=\"noreferrer\">http://www.vision21.kr/mobile/article.html?no=340914</a></span></p>",
+      "publication": "public"
+    },
+    {
+      "id": "news-3",
+      "cmsId": "3",
+      "board": "news",
+      "title": "2024년 ESG경영 목표 및 핵심성과지표",
+      "author": "관리자",
+      "date": "2024-03-11",
+      "views": 1713,
+      "body": "<p><strong style=\"font-size:18px\">[2024년 ESG경영 목표 및 세부과제]</strong></p>\n<p><img src=\"/uploaded/webedit/2403/b2bf4a49906802f24b672ab421632cec1d60725d.png\" alt=\"\" style=\"max-width:671px;width:100%\" /></p>\n<p><strong style=\"font-size:18px\">[2024년 ESG경영 핵심성과지표]</strong></p>\n<p><img src=\"/uploaded/webedit/2403/35a1fe5bddf7e5d2d67ac9d83556b65bbdb93628.png\" alt=\"\" style=\"max-width:928px;width:100%\" /></p>",
+      "publication": "public"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-2024",
+      "period": "~ 2024년",
+      "items": [
+        "친환경 용제/가소제 물성 특화 연구",
+        "저가유 활용한 고부가화 연구 (PG, DO 등)",
+        "유용성 이미드계 분산제 개발 (외부과제 진행 중)",
+        "바이오연료용 저급유지 전처리 기술 개발(실증화)",
+        "Co-processing용 원료 전처리 설비 구축"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "ach-2023",
+      "period": "~ 2023년",
+      "items": [
+        "Ester 제품 개발 진행중 (DOM, DBE 등)",
+        "맥세이버 신제품 개발 진행중",
+        "아민화제품 개발 진행중 (PEA 등)"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "ach-2022",
+      "period": "~ 2022년",
+      "items": [
+        "바이오케미칼 제품 개발 (ESBC8110)",
+        "맥세이버 그래핀 개발",
+        "바이오케미칼 제품 개발 (ESBC710)"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "ach-2020",
+      "period": "~ 2020년",
+      "items": [
+        "바이오케미칼 제품 개발(ESBC600)",
+        "ESBC500 품질개선 : TVOC free",
+        "WAFI 개발 (ESHA3924)",
+        "휘발유청정제 개발 (PEA)",
+        "맥세이버 프로 개발 (ESGA3600/ESDA2600)",
+        "맥세이버 세탄부스터 개발 (ESDA2500)",
+        "Ester type LI 개발 (ESDA2030)"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "ach-2015",
+      "period": "~ 2015년",
+      "items": [
+        "저온유동성향상제 개발",
+        "DPF용 조연제 개발 (FBC, Fuel Borne Catalyst)",
+        "윤활유 첨가제 개발",
+        "바이오케미칼 개발(ESBC500)",
+        "윤활성 향상제 개발(ESDA1610D)",
+        "선박연료 첨가제 개발"
+      ],
+      "publication": "public"
+    },
+    {
+      "id": "ach-2010",
+      "period": "~ 2010년",
+      "items": [
+        "윤활성향상제 개발 (Acid type, ESDA1513)",
+        "중유첨가제 개발 (조연제, ESFA)",
+        "경유청정분산제 개발(ESCA)",
+        "윤활성향상제 개발 (Ester type, ESDA1330)"
+      ],
+      "publication": "public"
+    }
+  ],
+  "pageBlocks": [
+    {
+      "id": "ceo-left",
+      "page": "about.ceo",
+      "kind": "paragraph",
+      "text": {
+        "ko": "환경(Environment), 에너지(Energy), 경제성(Economic Efficiency)을 최대화(Max)할 수 있는 솔루션(Solutions)을 제공하는 친환경 신재생에너지 전문기업입니다.",
+        "en": "A renewable-energy company producing and selling biodiesel and bio heavy oil, with its own R&D organization."
+      }
+    },
+    {
+      "id": "ceo-p1",
+      "page": "about.ceo",
+      "kind": "paragraph",
+      "text": {
+        "ko": "이맥솔루션(EMAX Solutions)은 환경(Environment), 에너지(Energy), 경제성(Economic Efficiency)을 최대화(Max) 시킬 수 있는 솔루션(Solutions) 제공을 목표로 설립되었습니다.",
+        "en": "EMAX Solutions was founded to provide solutions that maximize environment, energy, and economic efficiency."
+      }
+    },
+    {
+      "id": "ceo-p2",
+      "page": "about.ceo",
+      "kind": "paragraph",
+      "text": {
+        "ko": "사업 초기 인천 계산동의 사무실에서 인천정유의 제조설비와 창고를 임차하여 석유 첨가제 사업을 시작한 이후 많은 도전과 어려움을 겪었지만, 현재는 바이오디젤과 바이오중유를 중심으로 한 신재생에너지사업과 베트남 사업 등을 영위하며 매출 2천억 원 규모의 중견기업으로 성장하였습니다.",
+        "en": "Starting from an office in Gyesan-dong, Incheon, we leased production facilities and warehouses from Incheon Refinery and began a petroleum-additive business. After many challenges we have grown into a mid-sized company of about KRW 200 billion in sales, centered on biodiesel and bio heavy oil, together with our Vietnam operations."
+      }
+    },
+    {
+      "id": "ceo-p3",
+      "page": "about.ceo",
+      "kind": "paragraph",
+      "text": {
+        "ko": "우리 이맥솔루션은 이러한 성장에 만족하지 않고 친환경 및 신재생에너지 분야에서 선도 기업으로 성장하기 위해 기술연구 분야에 지속적으로 투자와 노력을 기울이고 있으며 50년, 100년의 새로운 역사를 만들기 위해 모든 임직원들이 최선을 다하고 있습니다.",
+        "en": "We are not satisfied with this growth. We continue to invest in research so that we can lead in environmental and renewable-energy fields, and every employee is committed to writing the next 50 and 100 years of our history."
+      }
+    },
+    {
+      "id": "ceo-p4",
+      "page": "about.ceo",
+      "kind": "paragraph",
+      "text": {
+        "ko": "앞으로도 고객사 및 모든 이해관계자분들의 아낌없는 성원과 격려를 부탁드립니다.",
+        "en": "We ask for the continued support and encouragement of our customers and all stakeholders."
+      }
+    },
+    {
+      "id": "env-title",
+      "page": "esg.environment",
+      "kind": "title",
+      "text": {
+        "ko": "환경 경영방침",
+        "en": "Environmental policy"
+      }
+    },
+    {
+      "id": "env-lead",
+      "page": "esg.environment",
+      "kind": "lead",
+      "text": {
+        "ko": "(주)이맥솔루션은 저탄소 녹색성장을 경영원칙으로 하여 사회적 책임을 이행하고, 환경 보전을 위한 친환경 활동을 경영전략의 핵심요소로 인식하여, 이를 기반으로 지속가능한 발전을 이루는 신뢰받는 기업이 되기 위하여 아래와 같이 환경경영방침을 선언한다.",
+        "en": "EMAX Solutions treats low-carbon growth as a management principle and declares the following environmental policy."
+      }
+    },
+    {
+      "id": "env-01",
+      "page": "esg.environment",
+      "kind": "item",
+      "text": {
+        "ko": "(주)이맥솔루션의 전 임·직원은 모든 업무에 있어 환경보전을 위해 친환경적인 활동을 최우선적으로 고려한다.",
+        "en": "Every employee puts environmentally sound practice first in their work."
+      }
+    },
+    {
+      "id": "env-02",
+      "page": "esg.environment",
+      "kind": "item",
+      "text": {
+        "ko": "환경 관련 국내외 법규와 기준을 성실히 준수하며, 국가 및 기관 등의 친환경 정책에 협력해 기업의 사회적 책임을 다한다.",
+        "en": "We comply with environmental laws and cooperate with public green policy."
+      }
+    },
+    {
+      "id": "env-03",
+      "page": "esg.environment",
+      "kind": "item",
+      "text": {
+        "ko": "사업장에서 발생하는 환경영향을 지속적으로 발굴하고 개선하며, 환경오염 방지를 위하여 아래와 같이 실천한다.",
+        "en": "We keep finding and reducing site impacts, and we practice the following."
+      },
+      "children": [
+        {
+          "ko": "자원과 에너지 소모를 효율적으로 관리하여 탄소 배출을 최소화한다.",
+          "en": "Manage resources and energy so carbon emissions stay low."
+        },
+        {
+          "ko": "폐기물 발생량 및 배출량을 감축하고 자원 재활용을 늘린다.",
+          "en": "Cut waste and increase recycling."
+        },
+        {
+          "ko": "친환경 제품의 사용을 늘리고, 오염물질 발생을 최소화한다.",
+          "en": "Use greener inputs and limit pollutants."
+        }
+      ]
+    },
+    {
+      "id": "env-04",
+      "page": "esg.environment",
+      "kind": "item",
+      "text": {
+        "ko": "전 임·직원은 본 방침을 준수하여, 사회적 책임과 환경보존에 이바지하는 신뢰받는 기업이 되도록 노력한다. 아울러, 산업 및 당사 사업과 관련된 주요한 환경 정보에 대한 교육 기회를 이해관계자 및 임·직원에게 제공하여, 이들의 환경경영 의식을 강화하고 적극적인 참여를 독려한다.",
+        "en": "We follow this policy and train employees and stakeholders so they can take part."
+      }
+    },
+    {
+      "id": "eth-title",
+      "page": "esg.ethics",
+      "kind": "title",
+      "text": {
+        "ko": "윤리경영 방침",
+        "en": "Ethics policy"
+      }
+    },
+    {
+      "id": "eth-lead",
+      "page": "esg.ethics",
+      "kind": "lead",
+      "text": {
+        "ko": "우리는 임직원 개개인의 윤리성이 기업 경쟁력의 근간임을 깊이 인식하고, 고객 및 협력회사, 더 나아가 국민 모두에게 신뢰받는 기업이 될 수 있도록, 윤리경영에 적극 동참할 것을 아래와 같이 약속합니다.",
+        "en": "Personal integrity is the base of competitiveness. We commit to the following."
+      }
+    },
+    {
+      "id": "eth-1",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "법령과 사내 규정을 준수함과 동시에, 공정, 투명, 자유롭게 경쟁하고 성실하게 기업활동을 수행한다.",
+        "en": "법령과 사내 규정을 준수함과 동시에, 공정, 투명, 자유롭게 경쟁하고 성실하게 기업활동을 수행한다."
+      }
+    },
+    {
+      "id": "eth-2",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "고객의 의견을 항상 존중하고 고객의 입장에서 제품과 서비스를 제공함으로써 고객에게 도움이 되는 가치를 창출하여 고객으로부터 신뢰를 받는다.",
+        "en": "고객의 의견을 항상 존중하고 고객의 입장에서 제품과 서비스를 제공함으로써 고객에게 도움이 되는 가치를 창출하여 고객으로부터 신뢰를 받는다."
+      }
+    },
+    {
+      "id": "eth-3",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "회사의 재산 및 자산을 본인의 사적인 목적을 위해서 사용하지 아니하며, 본인과 회사의 이해가 상충되는 업무 수행 시 회사 이익을 우선한다.",
+        "en": "회사의 재산 및 자산을 본인의 사적인 목적을 위해서 사용하지 아니하며, 본인과 회사의 이해가 상충되는 업무 수행 시 회사 이익을 우선한다."
+      }
+    },
+    {
+      "id": "eth-4",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "협력사 등 이해관계자로부터의 금품, 향응, 개인적 편의를 제공하거나 수수하지 않는다.",
+        "en": "협력사 등 이해관계자로부터의 금품, 향응, 개인적 편의를 제공하거나 수수하지 않는다."
+      }
+    },
+    {
+      "id": "eth-5",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "투명하고 공정한 거래를 통하여 협력회사와 상호 신뢰에 입각한 협력관계를 유지하며 상호발전을 추구한다.",
+        "en": "투명하고 공정한 거래를 통하여 협력회사와 상호 신뢰에 입각한 협력관계를 유지하며 상호발전을 추구한다."
+      }
+    },
+    {
+      "id": "eth-6",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "임직원 개개인을 존중하며 능력과 업적에 따라 공정하게 대우하고, 임직원의 창의성이 충분히 발휘되도록 노력한다.",
+        "en": "임직원 개개인을 존중하며 능력과 업적에 따라 공정하게 대우하고, 임직원의 창의성이 충분히 발휘되도록 노력한다."
+      }
+    },
+    {
+      "id": "eth-7",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "임직원의 인권을 침해하는 직장 내 괴롭힘, 성희롱, 부당한 지시, 강제노동, 아동노동 등 건전한 기업문화를 저해하는 행위를 금지한다.",
+        "en": "임직원의 인권을 침해하는 직장 내 괴롭힘, 성희롱, 부당한 지시, 강제노동, 아동노동 등 건전한 기업문화를 저해하는 행위를 금지한다."
+      }
+    },
+    {
+      "id": "hr-title",
+      "page": "esg.ethics",
+      "kind": "title",
+      "text": {
+        "ko": "인권헌장",
+        "en": "Human rights charter"
+      }
+    },
+    {
+      "id": "hr-lead",
+      "page": "esg.ethics",
+      "kind": "lead",
+      "text": {
+        "ko": "(주)이맥솔루션은 모든 경영활동에서 인간의 존엄과 가치를 중시하는 인권경영을 적극 실천하여 사회적 책임을 다하고, 내·외부 고객과 더불어 지속 가능한 발전을 추구한다. 이를 위하여 우리는 내·외부 고객에 대한 인권 존중의 책무를 다하기 위한 가치판단의 기준으로서 다음과 같이 인권경영 선언문을 선포한다.",
+        "en": "We practice human-rights management in every business activity and declare the following."
+      }
+    },
+    {
+      "id": "hr-1",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 인권에 대한 UN 등 국제기준 및 규범을 존중하고 지지하며, 인권침해를 사전에 예방하고, 모든 이해관계자의 보호 및 구제를 위해 노력한다.",
+        "en": "우리는 인권에 대한 UN 등 국제기준 및 규범을 존중하고 지지하며, 인권침해를 사전에 예방하고, 모든 이해관계자의 보호 및 구제를 위해 노력한다."
+      }
+    },
+    {
+      "id": "hr-2",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 종교, 성별, 인종, 학력, 지역, 장애 등을 이유로 차별하지 않으며, 상호 존중과 배려의 윤리적인 근무환경을 제공한다.",
+        "en": "우리는 종교, 성별, 인종, 학력, 지역, 장애 등을 이유로 차별하지 않으며, 상호 존중과 배려의 윤리적인 근무환경을 제공한다."
+      }
+    },
+    {
+      "id": "hr-3",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 어떠한 형태의 부당한 노동도 허용하지 않으며, 안전하고 건강한 근무여건을 조성하여 산업안전, 환경보호 및 보건위생을 증진한다.",
+        "en": "우리는 어떠한 형태의 부당한 노동도 허용하지 않으며, 안전하고 건강한 근무여건을 조성하여 산업안전, 환경보호 및 보건위생을 증진한다."
+      }
+    },
+    {
+      "id": "hr-4",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 결사 및 단체교섭의 자유를 보장하고, 노사 간 신뢰 기반의 공동 번영을 지향하며, 상생의 발전을 추구한다.",
+        "en": "우리는 결사 및 단체교섭의 자유를 보장하고, 노사 간 신뢰 기반의 공동 번영을 지향하며, 상생의 발전을 추구한다."
+      }
+    },
+    {
+      "id": "hr-5",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 모든 형태의 부패에 반대하고 상생발전을 위해 협력사를 공정하게 대우하며, 지역사회 주민의 인권이 침해되지 않도록 한다.",
+        "en": "우리는 모든 형태의 부패에 반대하고 상생발전을 위해 협력사를 공정하게 대우하며, 지역사회 주민의 인권이 침해되지 않도록 한다."
+      }
+    },
+    {
+      "id": "hr-6",
+      "page": "esg.ethics",
+      "kind": "item",
+      "text": {
+        "ko": "우리는 업무상 수집한 개인정보를 보호하고, 고객의 정보접근권을 보장하며, 고객에게 품질 좋은 서비스를 제공하기 위해 노력한다.",
+        "en": "우리는 업무상 수집한 개인정보를 보호하고, 고객의 정보접근권을 보장하며, 고객에게 품질 좋은 서비스를 제공하기 위해 노력한다."
+      }
+    },
+    {
+      "id": "safety-title",
+      "page": "esg.safety",
+      "kind": "title",
+      "text": {
+        "ko": "안전보건 관리조직",
+        "en": "Safety organization"
+      }
+    },
+    {
+      "id": "safety-rule",
+      "page": "esg.safety",
+      "kind": "file",
+      "text": {
+        "ko": "안전보건관리 규정.pdf",
+        "en": "Safety and health rules.pdf"
+      }
+    }
+  ],
+  "contracts": [],
+  "trades": [],
+  "documents": [],
+  "ledgerAccounts": [],
+  "counts": {
+    "sites": 5,
+    "historyEvents": 29,
+    "patents": 28,
+    "posts": 11,
+    "notices": 6,
+    "news": 5
+  }
+}
